@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ওয়ারিশ সনদপত্র যাচাই | ছাগলনাইয়া পৌরসভা</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f1ec;color:#000;font-family:"Noto Sans Bengali",sans-serif;padding:14px}
+.page{max-width:820px;margin:auto;background:#fff;padding:22px 24px;border:1px solid #ccc;font-size:14px;line-height:1.7}
+.hd{text-align:center}.hd h2{margin:0;font-size:26px;color:#1d1dd6}.hd p{margin:2px 0;font-size:13px;font-weight:600}
+h3{text-align:center;text-decoration:underline;margin:10px 0;font-size:19px}
+.srch{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
+.srch input{flex:1;min-width:200px;padding:9px;border:1px solid #888;border-radius:6px;font:inherit}
+.srch button{padding:9px 18px;border:0;border-radius:6px;background:#14532d;color:#fff;font:inherit;cursor:pointer}
+input:focus,button:focus-visible{outline:2px solid #14532d;outline-offset:1px}
+.meta{display:flex;justify-content:space-between;border:1px solid #888;padding:5px 10px;margin:8px 0 16px;flex-wrap:wrap;gap:6px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 6px;margin:8px 0}
+.tw{overflow-x:auto}
+.tb{min-width:560px;width:100%;border-collapse:collapse;font-size:13px}
+.tb td,.tb th{border:1px solid #777;padding:3px 5px;text-align:center;height:26px}
+.cnt{text-align:right;font-size:12px;margin:2px 0}
+.ft{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px;font-size:13px}
+.ok{background:#e7f6ec;border:1px solid #2e8b57;color:#14532d;padding:6px 10px;border-radius:6px;font-weight:600;margin-bottom:10px}
+.err{background:#fdecea;border:1px solid #c0392b;color:#8a1f12;padding:8px 10px;border-radius:6px}
+@media(max-width:560px){.kv{grid-template-columns:1fr}.ft{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hd">
+    <h2>ছাগলনাইয়া পৌরসভা</h2>
+    <p>ছাগলনাইয়া, ছাগলনাইয়া, ফেনী-৩৯১০</p>
+    <p>মোবাইলঃ ____________, ই-মেইলঃ chhagalnaiyapourashava@gmail.com</p>
+  </div>
+  <h3>ওয়ারিশ সনদপত্র যাচাই</h3>
+  <div class="srch"><input id="q" placeholder="সনদ নং লিখুন" inputmode="numeric"><button id="go">যাচাই করুন</button></div>
+  <div id="out"></div>
+</div>
+<script>
+// ====== এই দুটি মান Supabase থেকে এনে বসান ======
+var SUPABASE_URL="https://YOUR-PROJECT.supabase.co";
+var ANON_KEY="YOUR-ANON-PUBLIC-KEY";
+// ================================================
+var D="০১২৩৪৫৬৭৮৯",E={};D.split("").forEach(function(c,i){E[c]=String(i)});
+function en(t){return t.replace(/[০-৯]/g,function(c){return E[c]})}
+function bn(n){return String(n).replace(/\d/g,function(d){return D[d]})}
+var out=document.getElementById("out");
+function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function msg(t,cls){out.innerHTML="";out.appendChild(el("div",t,cls))}
+function kv(box,k,v,b){box.appendChild(el("span",k));var s=el("span",": "+(v||""));if(b)s.style.fontWeight="600";box.appendChild(s)}
+function show(r){
+  out.innerHTML="";
+  out.appendChild(el("div","✔ সনদটি বৈধ","ok"));
+  var m=el("div",null,"meta");
+  m.appendChild(el("span","সনদ নং : "+r.sanad_no));m.appendChild(el("span","তারিখঃ "+r.issue_date));
+  out.appendChild(m);
+  out.appendChild(el("p","এই মর্মে প্রত্যয়ন পত্র প্রদান করা যাইতেছে যে,"));
+  var b=el("div",null,"kv");
+  kv(b,"নাম",r.name,1);kv(b,"পিতা",r.father,1);kv(b,"মাতা",r.mother);kv(b,"স্বামী/স্ত্রী",r.spouse);
+  kv(b,"ন্যাশনাল আইডি",r.nid);kv(b,"মৃত্যু নিবন্ধন",r.death_reg);
+  kv(b,"স্থায়ী ঠিকানা",r.perm_address);kv(b,"বর্তমান ঠিকানা",r.present_address);
+  out.appendChild(b);
+  out.appendChild(el("p","অত্র পৌরসভার স্থায়ী অধিবাসী ছিলেন। মৃত্যুকালে তিনি নিম্নলিখিত ওয়ারিশগণকে রাখিয়া মৃত্যু বরণ করেন।"));
+  var h=Array.isArray(r.heirs)?r.heirs:[];
+  var w=el("div",null,"tw"),t=el("table",null,"tb"),hr=el("tr");
+  ["ক্রঃ নং","নাম","সম্পর্ক","বয়স","ক্রঃ নং","নাম","সম্পর্ক","বয়স"].forEach(function(x){hr.appendChild(el("th",x))});
+  t.appendChild(hr);
+  for(var k=0;k<10;k++){var tr=el("tr");[k,k+10].forEach(function(x){var q=h[x]||{};
+    [bn(x+1),q.name,q.rel,q.age].forEach(function(c){tr.appendChild(el("td",c||""))})});t.appendChild(tr)}
+  w.appendChild(t);out.appendChild(w);
+  out.appendChild(el("p","উত্তরাধিকারীর সংখ্যা : "+bn(h.length)+" জন","cnt"));
+  out.appendChild(el("p","আমি মৃতের বিদেহী আত্মার মাগফেরাত এবং উত্তরাধিকারীগণের মঙ্গল কামনা করি।"));
+  var f=el("div",null,"ft");
+  [["তদন্তকারীঃ ",r.investigator],["আবেদনকারীঃ ",r.applicant],["পিতাঃ ",r.applicant_father]].forEach(function(p){
+    var d=el("div");d.appendChild(el("b",p[0]));d.appendChild(document.createTextNode(p[1]||""));f.appendChild(d)});
+  out.appendChild(f);
+}
+function check(){
+  var no=en(document.getElementById("q").value.trim());
+  if(!no){msg("সনদ নং লিখুন।","err");return}
+  msg("যাচাই করা হচ্ছে...");
+  fetch(SUPABASE_URL+"/rest/v1/rpc/get_sanad",{method:"POST",
+    headers:{"apikey":ANON_KEY,"Authorization":"Bearer "+ANON_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({p_no:no})})
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(d){if(d&&d.sanad_no)show(d);else msg("এই নম্বরে কোনো সনদ পাওয়া যায়নি। নম্বরটি আবার দেখুন।","err")})
+  .catch(function(){msg("এখন যাচাই করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।","err")});
+}
+document.getElementById("go").onclick=check;
+document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+var p=new URLSearchParams(location.search).get("no");
+if(p){document.getElementById("q").value=p;check()}
+</script>
+</body>
+</html>

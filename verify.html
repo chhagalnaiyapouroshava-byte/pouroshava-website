@@ -39,13 +39,18 @@ input:focus,button:focus-visible{outline:2px solid #14532d;outline-offset:1px}
   <div id="out"></div>
 </div>
 <script>
-// ====== এই দুটি মান Supabase থেকে এনে বসান ======
-var SUPABASE_URL="https://YOUR-PROJECT.supabase.co";
-var ANON_KEY="YOUR-ANON-PUBLIC-KEY";
-// ================================================
-var D="০১২৩৪৫৬৭৮৯",E={};D.split("").forEach(function(c,i){E[c]=String(i)});
-function en(t){return t.replace(/[০-৯]/g,function(c){return E[c]})}
-function bn(n){return String(n).replace(/\d/g,function(d){return D[d]})}
+var _D="০১২৩৪৫৬৭৮৯";
+function normNo(t){return String(t).trim().replace(/[০-৯]/g,function(c){return _D.indexOf(c)}).replace(/\s+/g,"")}
+function _hex(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function _b64(u){var s="";u.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s)}
+function _unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+var _enc=new TextEncoder();
+async function recId(no){return _hex(await crypto.subtle.digest("SHA-256",_enc.encode("id:"+no)))}
+async function _key(no,salt){var m=await crypto.subtle.importKey("raw",_enc.encode(no),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function sealRec(no,obj){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var k=await _key(no,salt);var ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,_enc.encode(JSON.stringify(obj))));var all=new Uint8Array(28+ct.length);all.set(salt,0);all.set(iv,16);all.set(ct,28);return _b64(all)}
+async function openRec(no,blob){var a=_unb64(blob);var k=await _key(no,a.slice(0,16));var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(16,28)},k,a.slice(28));return JSON.parse(new TextDecoder().decode(pt))}
+
+function bn(n){return String(n).replace(/\d/g,function(d){return _D[d]})}
 var out=document.getElementById("out");
 function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
 function msg(t,cls){out.innerHTML="";out.appendChild(el("div",t,cls))}
@@ -77,16 +82,16 @@ function show(r){
     var d=el("div");d.appendChild(el("b",p[0]));d.appendChild(document.createTextNode(p[1]||""));f.appendChild(d)});
   out.appendChild(f);
 }
-function check(){
-  var no=en(document.getElementById("q").value.trim());
+async function check(){
+  var no=normNo(document.getElementById("q").value);
   if(!no){msg("সনদ নং লিখুন।","err");return}
   msg("যাচাই করা হচ্ছে...");
-  fetch(SUPABASE_URL+"/rest/v1/rpc/get_sanad",{method:"POST",
-    headers:{"apikey":ANON_KEY,"Authorization":"Bearer "+ANON_KEY,"Content-Type":"application/json"},
-    body:JSON.stringify({p_no:no})})
-  .then(function(r){if(!r.ok)throw 0;return r.json()})
-  .then(function(d){if(d&&d.sanad_no)show(d);else msg("এই নম্বরে কোনো সনদ পাওয়া যায়নি। নম্বরটি আবার দেখুন।","err")})
-  .catch(function(){msg("এখন যাচাই করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।","err")});
+  try{
+    var db=await (await fetch("data.json?"+Date.now())).json();
+    var blob=db[await recId(no)];
+    if(!blob){msg("এই নম্বরে কোনো সনদ পাওয়া যায়নি। নম্বরটি আবার দেখুন।","err");return}
+    show(await openRec(no,blob));
+  }catch(e){msg("এখন যাচাই করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।","err")}
 }
 document.getElementById("go").onclick=check;
 document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter")check()});

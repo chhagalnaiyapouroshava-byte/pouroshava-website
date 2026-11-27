@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>নতুন সনদ যোগ | ছাগলনাইয়া পৌরসভা</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f1ec;font-family:"Noto Sans Bengali",sans-serif;padding:14px;color:#111}
+.box{max-width:760px;margin:auto;background:#fff;border:1px solid #ccc;border-radius:10px;padding:18px}
+h1{font-size:20px;color:#14532d;margin:0 0 6px}p.n{font-size:13px;color:#555;line-height:1.6;margin:0 0 10px}
+label{display:block;font-size:13px;margin:9px 0 3px;color:#555}
+input,textarea{width:100%;padding:8px;border:1px solid #999;border-radius:6px;font:inherit}
+textarea{min-height:90px;font-family:monospace;font-size:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}@media(max-width:600px){.g{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:5px;margin-bottom:5px}
+button{font:inherit;padding:10px 16px;border:0;border-radius:6px;background:#14532d;color:#fff;cursor:pointer;margin:12px 6px 0 0}
+button.alt{background:#fff;color:#14532d;border:1px solid #14532d}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid #14532d;outline-offset:1px}
+.ok{background:#e7f6ec;border:1px solid #2e8b57;padding:8px 10px;border-radius:6px;margin-top:10px;font-size:14px;word-break:break-all}
+</style></head><body><div class="box">
+<h1>নতুন সনদ যোগ করুন</h1>
+<p class="n"><b>সংশোধন করতে:</b> ১ নম্বর ঘরে data.json বসান, সনদ নং লিখে <b>পুরনো সনদ খুলুন</b> চাপুন। ভুল ঘর ঠিক করে <b>তৈরি করুন / সংশোধন</b> চাপুন।<br>এই পেজ আপনার কম্পিউটারেই কাজ করে, কিছু পাঠায় না। তথ্য লিখে "তৈরি করুন" চাপলে তালাবদ্ধ (এনক্রিপ্টেড) ডাটা তৈরি হবে, যা GitHub-এর <b>data.json</b> ফাইলে বসাতে হবে।</p>
+<label>১. GitHub-এর বর্তমান data.json এর পুরো লেখা এখানে বসান (প্রথমবার হলে ফাঁকা রাখুন)</label>
+<textarea id="cur"></textarea>
+<div class="g">
+<div><label>সনদ নং</label><input id="sno"></div><div><label>তারিখ</label><input id="dt" placeholder="১৬-০৯-২০২৬"></div>
+<div><label>নাম (মৃত ব্যক্তি)</label><input id="nm"></div><div><label>পিতা</label><input id="fa"></div>
+<div><label>মাতা</label><input id="mo"></div><div><label>স্বামী/স্ত্রী</label><input id="sp"></div>
+<div><label>ন্যাশনাল আইডি</label><input id="nid"></div><div><label>মৃত্যু নিবন্ধন নং</label><input id="dr"></div>
+<div><label>স্থায়ী ঠিকানা</label><input id="pa"></div><div><label>বর্তমান ঠিকানা</label><input id="ca"></div>
+<div><label>তদন্তকারী</label><input id="inv"></div><div><label>আবেদনকারী</label><input id="ap"></div>
+<div><label>আবেদনকারীর পিতা</label><input id="apf"></div>
+</div>
+<label>ওয়ারিশগণ: নাম, সম্পর্ক, বয়স (সর্বোচ্চ ২০ জন)</label><div id="hr"></div>
+<button type="button" class="alt" id="addh">+ ওয়ারিশ যোগ</button>
+<button type="button" class="alt" id="ld">পুরনো সনদ খুলুন</button>
+<button type="button" id="mk">২. তৈরি করুন / সংশোধন</button>
+<button type="button" class="alt" id="del" style="color:#a02a1a;border-color:#a02a1a">সনদ মুছুন</button>
+<div id="res"></div>
+<label>৩. এই লেখা কপি করে GitHub-এর data.json এ পুরোটা বদলে দিন</label>
+<textarea id="outj" readonly style="min-height:160px"></textarea>
+<button type="button" class="alt" id="cp">কপি করুন</button>
+</div>
+<script>
+var _D="০১২৩৪৫৬৭৮৯";
+function normNo(t){return String(t).trim().replace(/[০-৯]/g,function(c){return _D.indexOf(c)}).replace(/\s+/g,"")}
+function _hex(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function _b64(u){var s="";u.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s)}
+function _unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+var _enc=new TextEncoder();
+async function recId(no){return _hex(await crypto.subtle.digest("SHA-256",_enc.encode("id:"+no)))}
+async function _key(no,salt){var m=await crypto.subtle.importKey("raw",_enc.encode(no),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function sealRec(no,obj){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var k=await _key(no,salt);var ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,_enc.encode(JSON.stringify(obj))));var all=new Uint8Array(28+ct.length);all.set(salt,0);all.set(iv,16);all.set(ct,28);return _b64(all)}
+async function openRec(no,blob){var a=_unb64(blob);var k=await _key(no,a.slice(0,16));var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(16,28)},k,a.slice(28));return JSON.parse(new TextDecoder().decode(pt))}
+
+var HR=document.getElementById("hr");
+function addRow(){if(HR.children.length>=20)return;var r=document.createElement("div");r.className="row";r.innerHTML='<input placeholder="নাম"><input placeholder="সম্পর্ক"><input placeholder="বয়স">';HR.appendChild(r)}
+for(var i=0;i<3;i++)addRow();
+document.getElementById("addh").onclick=addRow;
+function v(i){return document.getElementById(i).value.trim()}
+document.getElementById("mk").onclick=async function(){
+  var res=document.getElementById("res");
+  var no=normNo(v("sno"));
+  if(!no){res.innerHTML='<div class="ok">সনদ নং লিখুন।</div>';return}
+  var db={};var c=v("cur");
+  if(c){try{db=JSON.parse(c)}catch(e){res.innerHTML='<div class="ok">data.json এর লেখা ঠিক নেই। পুরোটা আবার কপি করুন।</div>';return}}
+  var heirs=[];HR.querySelectorAll(".row").forEach(function(r){var x=r.querySelectorAll("input");if(x[0].value.trim())heirs.push({name:x[0].value.trim(),rel:x[1].value.trim(),age:x[2].value.trim()})});
+  var rec={sanad_no:v("sno"),issue_date:v("dt"),name:v("nm"),father:v("fa"),mother:v("mo"),spouse:v("sp"),nid:v("nid"),death_reg:v("dr"),perm_address:v("pa"),present_address:v("ca"),heirs:heirs,investigator:v("inv"),applicant:v("ap"),applicant_father:v("apf")};
+  res.innerHTML='<div class="ok">তৈরি হচ্ছে...</div>';
+  db[await recId(no)]=await sealRec(no,rec);
+  document.getElementById("outj").value=JSON.stringify(db,null,1);
+  var base=location.href.replace(/[^\/]*$/,"")+"verify.html?no="+encodeURIComponent(no);
+  res.innerHTML='<div class="ok">তৈরি হয়েছে। মোট সনদ: '+Object.keys(db).length+'। QR কোডের ঠিকানা:<br><b>'+base.replace(/</g,"")+'</b></div>';
+};
+document.getElementById("cp").onclick=function(){var t=document.getElementById("outj");t.select();document.execCommand("copy")};
+
+function say(m){document.getElementById("res").innerHTML='<div class="ok">'+m+'</div>'}
+function getDb(){var c=v("cur");if(!c)return {};try{return JSON.parse(c)}catch(e){say("data.json এর লেখা ঠিক নেই। পুরোটা আবার কপি করুন।");return null}}
+var F={nm:"name",fa:"father",mo:"mother",sp:"spouse",nid:"nid",dr:"death_reg",pa:"perm_address",ca:"present_address",inv:"investigator",ap:"applicant",apf:"applicant_father",dt:"issue_date"};
+document.getElementById("ld").onclick=async function(){
+  var no=normNo(v("sno"));if(!no){say("সনদ নং লিখুন।");return}
+  var db=getDb();if(!db)return;
+  var blob=db[await recId(no)];
+  if(!blob){say("এই নম্বরে কোনো সনদ নেই। data.json ঠিকমতো বসানো হয়েছে কিনা দেখুন।");return}
+  var r=await openRec(no,blob);
+  for(var k in F)document.getElementById(k).value=r[F[k]]||"";
+  HR.innerHTML="";var h=r.heirs||[];
+  for(var i=0;i<Math.max(3,h.length);i++){addRow();var x=HR.lastChild.querySelectorAll("input");if(h[i]){x[0].value=h[i].name||"";x[1].value=h[i].rel||"";x[2].value=h[i].age||""}}
+  say("সনদ খোলা হয়েছে। ভুল ঘর ঠিক করে <b>তৈরি করুন / সংশোধন</b> চাপুন।");
+};
+document.getElementById("del").onclick=async function(){
+  var no=normNo(v("sno"));if(!no){say("সনদ নং লিখুন।");return}
+  var db=getDb();if(!db)return;var id=await recId(no);
+  if(!db[id]){say("এই নম্বরে কোনো সনদ নেই।");return}
+  if(!confirm("সনদ নং "+v("sno")+" মুছে ফেলবেন?"))return;
+  delete db[id];
+  document.getElementById("outj").value=JSON.stringify(db,null,1);
+  say("সনদ মুছে ফেলা হয়েছে। মোট সনদ: "+Object.keys(db).length+"। নিচের লেখা কপি করে GitHub-এ data.json বদলে দিন।");
+};
+</script></body></html>

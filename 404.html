@@ -19,9 +19,10 @@ h3{text-align:center;text-decoration:underline;margin:10px 0 6px;font-size:24px}
 .kv{display:grid;grid-template-columns:150px 12px 1fr;margin:6px 0 4px}
 h4{text-align:center;text-decoration:underline;font-size:15.5px;margin:12px 0 6px}
 .tw{overflow-x:auto}
-.tb{min-width:600px;width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.4}
-.tb td,.tb th{border:1px solid #333;padding:4px 5px;text-align:center}
+.tb{min-width:560px;width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.4}
+.tb td,.tb th{border:1px solid #333;padding:3px 5px;text-align:center;height:28px}
 .ft{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 14px;margin-top:16px;font-size:13.5px}
+.cnt{text-align:right;font-size:12px;margin:2px 2px 0}
 .msg{margin:14px 0;padding:8px 10px;border:1px solid #c0392b;color:#8a1f12;background:#fdecea;border-radius:4px}
 .sr{margin-top:36px;text-align:center}
 .sr input{width:92px;padding:3px 5px;font:inherit;font-size:11px;border:1px solid #bbb;border-radius:3px;color:#444}
@@ -82,10 +83,12 @@ function show(r){
   out.appendChild(el("h4","প্রাপ্ত তথ্যমতে তিনি মৃত্যুকালীন নিম্নোক্ত ওয়ারিশগণ রাখিয়া যানঃ"));
   var h=Array.isArray(r.heirs)?r.heirs:[];
   var w=el("div",null,"tw"),t=el("table",null,"tb"),hr=el("tr");
-  ["নং","ওয়ারিশানদের নাম","সম্পর্ক","জন্ম/মৃত্যু তারিখ","জাতীয় পরিচয়পত্র/জন্ম নিবন্ধন/মৃত্যু নিবন্ধন নং","জীবিত/মৃত","মন্তব্য"].forEach(function(x){hr.appendChild(el("th",x))});
+  ["ক্রঃ নং","নাম","সম্পর্ক","বয়স","ক্রঃ নং","নাম","সম্পর্ক","বয়স"].forEach(function(x){hr.appendChild(el("th",x))});
   t.appendChild(hr);
-  h.forEach(function(q,n){var tr=el("tr");[bn(n+1),q.name,q.rel,q.age,q.idno,q.status,q.remark].forEach(function(c){tr.appendChild(el("td",c||""))});t.appendChild(tr)});
+  for(var k=0;k<10;k++){var tr=el("tr");[k,k+10].forEach(function(x){var q=h[x]||{};
+    [bn(x+1),q.name,q.rel,q.age].forEach(function(c){tr.appendChild(el("td",c||""))})});t.appendChild(tr)}
   w.appendChild(t);out.appendChild(w);
+  out.appendChild(el("p","উত্তরাধিকারীর সংখ্যা : "+bn(h.length)+" জন","cnt"));
   if(r.investigator||r.applicant||r.applicant_father){
     var f=el("div",null,"ft");
     [["তদন্তকারীঃ ",r.investigator],["আবেদনকারীঃ ",r.applicant],["পিতাঃ ",r.applicant_father]].forEach(function(p){

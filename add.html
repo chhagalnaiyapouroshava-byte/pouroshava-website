@@ -56,43 +56,45 @@ function addRow(){if(HR.children.length>=20)return;var r=document.createElement(
 for(var i=0;i<3;i++)addRow();
 document.getElementById("addh").onclick=addRow;
 function v(i){return document.getElementById(i).value.trim()}
-document.getElementById("mk").onclick=async function(){
-  var res=document.getElementById("res");
-  var no=normNo(v("sno"));
-  if(!no){res.innerHTML='<div class="ok">সনদ নং লিখুন।</div>';return}
-  var db={};var c=v("cur");
-  if(c){try{db=JSON.parse(c)}catch(e){res.innerHTML='<div class="ok">data.json এর লেখা ঠিক নেই। পুরোটা আবার কপি করুন।</div>';return}}
-  var heirs=[];HR.querySelectorAll(".row").forEach(function(r){var x=r.querySelectorAll("input");if(x[0].value.trim())heirs.push({name:x[0].value.trim(),rel:x[1].value.trim(),age:x[2].value.trim()})});
-  var rec={sanad_no:v("sno"),issue_date:v("dt"),name:v("nm"),father:v("fa"),mother:v("mo"),spouse:v("sp"),nid:v("nid"),death_reg:v("dr"),perm_address:v("pa"),present_address:v("ca"),heirs:heirs,investigator:v("inv"),applicant:v("ap"),applicant_father:v("apf")};
-  res.innerHTML='<div class="ok">তৈরি হচ্ছে...</div>';
-  db[await recId(no)]=await sealRec(no,rec);
-  document.getElementById("outj").value=JSON.stringify(db,null,1);
-  var base=location.href.replace(/[^\/]*$/,"")+"verify.html?no="+encodeURIComponent(no);
-  res.innerHTML='<div class="ok">তৈরি হয়েছে। মোট সনদ: '+Object.keys(db).length+'। QR কোডের ঠিকানা:<br><b>'+base.replace(/</g,"")+'</b></div>';
-};
-document.getElementById("cp").onclick=function(){var t=document.getElementById("outj");t.select();document.execCommand("copy")};
-
 function say(m){document.getElementById("res").innerHTML='<div class="ok">'+m+'</div>'}
 function getDb(){var c=v("cur");if(!c)return {};try{return JSON.parse(c)}catch(e){say("data.json এর লেখা ঠিক নেই। পুরোটা আবার কপি করুন।");return null}}
+function l4of(no){return no.replace(/\D/g,"").slice(-4)}
+function total(db){var n=0;for(var k in db)n+=Array.isArray(db[k])?db[k].length:0;return n}
+async function openBucket(db,l4){var arr=Array.isArray(db[await recId(l4)])?db[await recId(l4)]:[],rs=[];for(var i=0;i<arr.length;i++){try{rs.push(await openRec(l4,arr[i]))}catch(e){}}return rs}
+async function saveBucket(db,l4,recs){var id=await recId(l4),arr=[];for(var i=0;i<recs.length;i++)arr.push(await sealRec(l4,recs[i]));if(arr.length)db[id]=arr;else delete db[id]}
 var F={nm:"name",fa:"father",mo:"mother",sp:"spouse",nid:"nid",dr:"death_reg",pa:"perm_address",ca:"present_address",inv:"investigator",ap:"applicant",apf:"applicant_father",dt:"issue_date"};
-document.getElementById("ld").onclick=async function(){
-  var no=normNo(v("sno"));if(!no){say("সনদ নং লিখুন।");return}
+document.getElementById("mk").onclick=async function(){
+  var no=normNo(v("sno"));
+  if(no.replace(/\D/g,"").length<4){say("সনদ নং লিখুন (কমপক্ষে ৪ সংখ্যা)।");return}
   var db=getDb();if(!db)return;
-  var blob=db[await recId(no)];
-  if(!blob){say("এই নম্বরে কোনো সনদ নেই। data.json ঠিকমতো বসানো হয়েছে কিনা দেখুন।");return}
-  var r=await openRec(no,blob);
+  var heirs=[];HR.querySelectorAll(".row").forEach(function(r){var x=r.querySelectorAll("input");if(x[0].value.trim())heirs.push({name:x[0].value.trim(),rel:x[1].value.trim(),age:x[2].value.trim()})});
+  var rec={sanad_no:v("sno"),issue_date:v("dt"),name:v("nm"),father:v("fa"),mother:v("mo"),spouse:v("sp"),nid:v("nid"),death_reg:v("dr"),perm_address:v("pa"),present_address:v("ca"),heirs:heirs,investigator:v("inv"),applicant:v("ap"),applicant_father:v("apf")};
+  say("তৈরি হচ্ছে...");
+  var l4=l4of(no),recs=(await openBucket(db,l4)).filter(function(r){return normNo(r.sanad_no)!==no});
+  recs.push(rec);await saveBucket(db,l4,recs);
+  document.getElementById("outj").value=JSON.stringify(db,null,1);
+  var link="https://chhagalnaiyapouroshava-byte.github.io/pouroshava-website/verify/warish_bn/"+encodeURIComponent(no);
+  say("তৈরি হয়েছে। মোট সনদ: "+total(db)+"। QR কোডের ঠিকানা:<br><b>"+link+"</b>");
+};
+document.getElementById("ld").onclick=async function(){
+  var no=normNo(v("sno"));if(no.replace(/\D/g,"").length<4){say("সনদ নং লিখুন।");return}
+  var db=getDb();if(!db)return;
+  var r=(await openBucket(db,l4of(no))).filter(function(x){return normNo(x.sanad_no)===no})[0];
+  if(!r){say("এই নম্বরে কোনো সনদ নেই। data.json ঠিকমতো বসানো হয়েছে কিনা দেখুন।");return}
   for(var k in F)document.getElementById(k).value=r[F[k]]||"";
   HR.innerHTML="";var h=r.heirs||[];
   for(var i=0;i<Math.max(3,h.length);i++){addRow();var x=HR.lastChild.querySelectorAll("input");if(h[i]){x[0].value=h[i].name||"";x[1].value=h[i].rel||"";x[2].value=h[i].age||""}}
   say("সনদ খোলা হয়েছে। ভুল ঘর ঠিক করে <b>তৈরি করুন / সংশোধন</b> চাপুন।");
 };
 document.getElementById("del").onclick=async function(){
-  var no=normNo(v("sno"));if(!no){say("সনদ নং লিখুন।");return}
-  var db=getDb();if(!db)return;var id=await recId(no);
-  if(!db[id]){say("এই নম্বরে কোনো সনদ নেই।");return}
+  var no=normNo(v("sno"));if(no.replace(/\D/g,"").length<4){say("সনদ নং লিখুন।");return}
+  var db=getDb();if(!db)return;var l4=l4of(no),all=await openBucket(db,l4);
+  var rest=all.filter(function(x){return normNo(x.sanad_no)!==no});
+  if(rest.length===all.length){say("এই নম্বরে কোনো সনদ নেই।");return}
   if(!confirm("সনদ নং "+v("sno")+" মুছে ফেলবেন?"))return;
-  delete db[id];
+  await saveBucket(db,l4,rest);
   document.getElementById("outj").value=JSON.stringify(db,null,1);
-  say("সনদ মুছে ফেলা হয়েছে। মোট সনদ: "+Object.keys(db).length+"। নিচের লেখা কপি করে GitHub-এ data.json বদলে দিন।");
+  say("সনদ মুছে ফেলা হয়েছে। মোট সনদ: "+total(db)+"। নিচের লেখা কপি করে GitHub-এ data.json বদলে দিন।");
 };
+document.getElementById("cp").onclick=function(){var t=document.getElementById("outj");t.select();document.execCommand("copy")};
 </script></body></html>

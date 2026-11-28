@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ওয়ারিশ সনদপত্র যাচাই | ছাগলনাইয়া পৌরসভা</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:"Noto Sans Bengali",sans-serif;font-size:14px;line-height:1.65}
+.page{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.hd{text-align:center}.hd h2{margin:0;font-size:26px;color:#1d1dd6;font-weight:700}
+.hd p{margin:2px 0;font-size:13px;font-weight:600}
+h3{text-align:center;text-decoration:underline;margin:12px 0 10px;font-size:19px}
+.meta{display:flex;justify-content:space-between;align-items:center;border:1px solid #999;padding:5px 8px;margin:8px 0 16px;flex-wrap:wrap;gap:6px;font-weight:600}
+.dg{display:inline-block;width:19px;border:1px solid #777;text-align:center;margin-right:1px;font-weight:700}
+.ln{display:flex;gap:6px;margin:4px 0}.lb{min-width:105px}.vl{font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.tw{overflow-x:auto;margin-top:12px}
+.tb{min-width:540px;width:100%;border-collapse:collapse;font-size:12.5px}
+.tb td,.tb th{border:1px solid #777;padding:3px 4px;text-align:center;height:27px}
+.cnt{text-align:right;font-size:12px;margin:2px 2px 6px}
+.ft{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-top:14px;font-size:13px}
+.msg{margin:14px 0;padding:8px 10px;border:1px solid #c0392b;color:#8a1f12;background:#fdecea;border-radius:4px}
+.sr{margin-top:36px;text-align:center}
+.sr input{width:92px;padding:3px 5px;font:inherit;font-size:11px;border:1px solid #bbb;border-radius:3px;color:#444}
+.sr button{font:inherit;font-size:11px;padding:3px 7px;border:1px solid #bbb;background:#f6f6f6;border-radius:3px;cursor:pointer}
+input:focus,button:focus-visible{outline:2px solid #14532d;outline-offset:1px}
+@media(max-width:480px){.two{grid-template-columns:1fr}.ft{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hd">
+    <h2>ছাগলনাইয়া পৌরসভা</h2>
+    <p>ছাগলনাইয়া, ছাগলনাইয়া, ফেনী-৩৯১০</p>
+    <p id="h_mob"></p>
+    <p id="h_mail"></p>
+    <p id="h_web"></p>
+  </div>
+  <h3>ওয়ারিশ সনদপত্র যাচাই</h3>
+  <div id="out"></div>
+  <div class="sr"><input id="q" placeholder="শেষ ৪ সংখ্যা" inputmode="numeric" maxlength="20" aria-label="সনদ নম্বরের শেষ ৪ সংখ্যা"> <button id="go" aria-label="খুঁজুন">›</button></div>
+</div>
+<script>
+// ====== হেডারের তথ্য: এখানে বদলাতে পারেন ======
+var MOBILE="০০০০০০০০০০০০";
+var EMAIL="chhagalnaiyapourashava@gmail.com";
+var WEB="chhagalnaiyapourashava.org";
+// ===============================================
+var _D="০১২৩৪৫৬৭৮৯";
+function normNo(t){return String(t).trim().replace(/[০-৯]/g,function(c){return _D.indexOf(c)}).replace(/\s+/g,"")}
+function _hex(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function _b64(u){var s="";u.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s)}
+function _unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+var _enc=new TextEncoder();
+async function recId(no){return _hex(await crypto.subtle.digest("SHA-256",_enc.encode("id:"+no)))}
+async function _key(no,salt){var m=await crypto.subtle.importKey("raw",_enc.encode(no),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function sealRec(no,obj){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var k=await _key(no,salt);var ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,_enc.encode(JSON.stringify(obj))));var all=new Uint8Array(28+ct.length);all.set(salt,0);all.set(iv,16);all.set(ct,28);return _b64(all)}
+async function openRec(no,blob){var a=_unb64(blob);var k=await _key(no,a.slice(0,16));var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(16,28)},k,a.slice(28));return JSON.parse(new TextDecoder().decode(pt))}
+
+function bn(n){return String(n).replace(/\d/g,function(d){return _D[d]})}
+var out=document.getElementById("out");
+function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+document.getElementById("h_mob").textContent="মোবাইলঃ "+MOBILE+", ই-মেইলঃ "+EMAIL;
+document.getElementById("h_web").textContent="ওয়েব সাইট : "+WEB;
+function msg(t){out.innerHTML="";out.appendChild(el("div",t,"msg"))}
+function ln(l,v,w){var d=el("div",null,"ln");d.appendChild(el("span",l,"lb"));var s=el("span",": "+(v||""),"vl");d.appendChild(s);return d}
+function show(r){
+  out.innerHTML="";
+  var m=el("div",null,"meta"),a=el("span","সনদ নং : ");
+  String(r.sanad_no).split("").forEach(function(c){a.appendChild(el("span",c,"dg"))});
+  m.appendChild(a);m.appendChild(el("span","তারিখঃ "+(r.issue_date||"")));out.appendChild(m);
+  out.appendChild(el("p","এই মর্মে প্রত্যয়ন পত্র প্রদান করা যাইতেছে যে,"));
+  out.appendChild(ln("নাম",r.name));
+  var t1=el("div",null,"two");t1.appendChild(ln("পিতা",r.father));
+  var mo=el("div");mo.appendChild(ln("মাতা",r.mother));if(r.spouse)mo.appendChild(ln("স্ত্রী/স্বামী",r.spouse));t1.appendChild(mo);out.appendChild(t1);
+  var t2=el("div",null,"two");t2.appendChild(ln("ন্যাশনাল আইডি",r.nid));t2.appendChild(ln("মৃত্যু নিবন্ধন",r.death_reg));out.appendChild(t2);
+  out.appendChild(ln("স্থায়ী ঠিকানা",r.perm_address));
+  out.appendChild(ln("বর্তমান ঠিকানা",r.present_address));
+  out.appendChild(el("p","অত্র পৌরসভার স্থায়ী অধিবাসী ছিলেন। মৃত্যুকালে তিনি নিম্নলিখিত ওয়ারিশগণকে রাখিয়া মৃত্যু বরণ করেন।"));
+  var h=Array.isArray(r.heirs)?r.heirs:[];
+  var w=el("div",null,"tw"),t=el("table",null,"tb"),hr=el("tr");
+  ["ক্রঃ নং","নাম","সম্পর্ক","বয়স","ক্রঃ নং","নাম","সম্পর্ক","বয়স"].forEach(function(x){hr.appendChild(el("th",x))});
+  t.appendChild(hr);
+  for(var k=0;k<10;k++){var tr=el("tr");[k,k+10].forEach(function(x){var q=h[x]||{};
+    [bn(x+1),q.name,q.rel,q.age].forEach(function(c){tr.appendChild(el("td",c||""))})});t.appendChild(tr)}
+  w.appendChild(t);out.appendChild(w);
+  out.appendChild(el("p","উত্তরাধিকারীর সংখ্যা : "+bn(h.length)+" জন","cnt"));
+  out.appendChild(el("p","আমি মৃতের বিদেহী আত্মার মাগফেরাত এবং উত্তরাধিকারীগণের মঙ্গল কামনা করি।"));
+  var f=el("div",null,"ft");
+  [["তদন্তকারীঃ ",r.investigator],["আবেদনকারীঃ ",r.applicant],["পিতাঃ ",r.applicant_father]].forEach(function(p){
+    var d=el("div");d.appendChild(el("b",p[0]));d.appendChild(document.createTextNode(p[1]||""));f.appendChild(d)});
+  out.appendChild(f);
+}
+function base(){var p=location.pathname,i=p.indexOf("/verify/");return i>=0?p.slice(0,i):p.replace(/\/[^\/]*$/,"")}
+async function check(){
+  var raw=normNo(document.getElementById("q").value).replace(/\D/g,"");
+  if(raw.length<4){msg("সনদ নম্বরের কমপক্ষে শেষ ৪ সংখ্যা লিখুন।");return}
+  var l4=raw.slice(-4);
+  try{
+    var db=await (await fetch(base()+"/data.json?"+Date.now())).json();
+    var arr=db[await recId(l4)]||[],hit=[];
+    for(var i=0;i<arr.length;i++){try{var r=await openRec(l4,arr[i]);if(normNo(r.sanad_no).endsWith(raw))hit.push(r)}catch(e){}}
+    if(hit.length===0){msg("এই নম্বরে কোনো সনদ পাওয়া যায়নি।");return}
+    if(hit.length>1){msg("এই সংখ্যায় একাধিক সনদ আছে। আরও সংখ্যা লিখুন।");return}
+    show(hit[0]);
+  }catch(e){msg("এখন যাচাই করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।")}
+}
+document.getElementById("go").onclick=check;
+document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+var m=location.pathname.match(/\/verify\/warish_bn\/([^\/]+)/);
+var p=m?decodeURIComponent(m[1]):new URLSearchParams(location.search).get("no");
+if(p){document.getElementById("q").value=p;check()}
+</script>
+</body>
+</html>

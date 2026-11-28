@@ -7,26 +7,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:#000;font-family:"Noto Sans Bengali",sans-serif;font-size:14px;line-height:1.65}
-.page{max-width:640px;margin:0 auto;padding:18px 16px 40px}
-.hd{text-align:center}.hd h2{margin:0;font-size:26px;color:#1d1dd6;font-weight:700}
-.hd p{margin:2px 0;font-size:13px;font-weight:600}
-h3{text-align:center;text-decoration:underline;margin:12px 0 10px;font-size:19px}
-.meta{display:flex;justify-content:space-between;align-items:center;border:1px solid #999;padding:5px 8px;margin:8px 0 16px;flex-wrap:wrap;gap:6px;font-weight:600}
-.dg{display:inline-block;width:19px;border:1px solid #777;text-align:center;margin-right:1px;font-weight:700}
-.ln{display:flex;gap:6px;margin:4px 0}.lb{min-width:105px}.vl{font-weight:600}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
-.tw{overflow-x:auto;margin-top:12px}
-.tb{min-width:540px;width:100%;border-collapse:collapse;font-size:12.5px}
-.tb td,.tb th{border:1px solid #777;padding:3px 4px;text-align:center;height:27px}
-.cnt{text-align:right;font-size:12px;margin:2px 2px 6px}
-.ft{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-top:14px;font-size:13px}
+body{margin:0;background:#fff;color:#000;font-family:"Noto Sans Bengali",sans-serif;font-size:14.5px;line-height:1.85}
+.page{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+.hd{text-align:center;margin-bottom:6px}.hd h2{margin:0;font-size:24px;color:#1d1dd6;font-weight:700}
+.hd p{margin:1px 0;font-size:12.5px;font-weight:600}
+h3{text-align:center;text-decoration:underline;margin:10px 0 6px;font-size:24px}
+.is{text-align:right;margin:0 0 6px}
+.sn{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.bx{display:flex;flex:1;max-width:400px}
+.dg{flex:1;max-width:23px;min-width:0;height:27px;line-height:25px;border:1px solid #333;text-align:center;font-weight:700;font-size:13px}
+.kv{display:grid;grid-template-columns:150px 12px 1fr;margin:6px 0 4px}
+h4{text-align:center;text-decoration:underline;font-size:15.5px;margin:12px 0 6px}
+.tw{overflow-x:auto}
+.tb{min-width:600px;width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.4}
+.tb td,.tb th{border:1px solid #333;padding:4px 5px;text-align:center}
+.ft{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 14px;margin-top:16px;font-size:13.5px}
 .msg{margin:14px 0;padding:8px 10px;border:1px solid #c0392b;color:#8a1f12;background:#fdecea;border-radius:4px}
 .sr{margin-top:36px;text-align:center}
 .sr input{width:92px;padding:3px 5px;font:inherit;font-size:11px;border:1px solid #bbb;border-radius:3px;color:#444}
 .sr button{font:inherit;font-size:11px;padding:3px 7px;border:1px solid #bbb;background:#f6f6f6;border-radius:3px;cursor:pointer}
 input:focus,button:focus-visible{outline:2px solid #14532d;outline-offset:1px}
-@media(max-width:480px){.two{grid-template-columns:1fr}.ft{grid-template-columns:1fr}}
+@media(max-width:480px){.kv{grid-template-columns:118px 10px 1fr}}
 </style>
 </head>
 <body>
@@ -38,7 +39,7 @@ input:focus,button:focus-visible{outline:2px solid #14532d;outline-offset:1px}
     <p id="h_mail"></p>
     <p id="h_web"></p>
   </div>
-  <h3>ওয়ারিশ সনদপত্র যাচাই</h3>
+  <h3>ওয়ারিশ সনদপত্র</h3>
   <div id="out"></div>
   <div class="sr"><input id="q" placeholder="শেষ ৪ সংখ্যা" inputmode="numeric" maxlength="20" aria-label="সনদ নম্বরের শেষ ৪ সংখ্যা"> <button id="go" aria-label="খুঁজুন">›</button></div>
 </div>
@@ -65,33 +66,32 @@ function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textCo
 document.getElementById("h_mob").textContent="মোবাইলঃ "+MOBILE+", ই-মেইলঃ "+EMAIL;
 document.getElementById("h_web").textContent="ওয়েব সাইট : "+WEB;
 function msg(t){out.innerHTML="";out.appendChild(el("div",t,"msg"))}
-function ln(l,v,w){var d=el("div",null,"ln");d.appendChild(el("span",l,"lb"));var s=el("span",": "+(v||""),"vl");d.appendChild(s);return d}
+function kvr(box,l,v){box.appendChild(el("span",l));box.appendChild(el("span",":"));box.appendChild(el("span",v||""))}
 function show(r){
   out.innerHTML="";
-  var m=el("div",null,"meta"),a=el("span","সনদ নং : ");
-  String(r.sanad_no).split("").forEach(function(c){a.appendChild(el("span",c,"dg"))});
-  m.appendChild(a);m.appendChild(el("span","তারিখঃ "+(r.issue_date||"")));out.appendChild(m);
-  out.appendChild(el("p","এই মর্মে প্রত্যয়ন পত্র প্রদান করা যাইতেছে যে,"));
-  out.appendChild(ln("নাম",r.name));
-  var t1=el("div",null,"two");t1.appendChild(ln("পিতা",r.father));
-  var mo=el("div");mo.appendChild(ln("মাতা",r.mother));if(r.spouse)mo.appendChild(ln("স্ত্রী/স্বামী",r.spouse));t1.appendChild(mo);out.appendChild(t1);
-  var t2=el("div",null,"two");t2.appendChild(ln("ন্যাশনাল আইডি",r.nid));t2.appendChild(ln("মৃত্যু নিবন্ধন",r.death_reg));out.appendChild(t2);
-  out.appendChild(ln("স্থায়ী ঠিকানা",r.perm_address));
-  out.appendChild(ln("বর্তমান ঠিকানা",r.present_address));
-  out.appendChild(el("p","অত্র পৌরসভার স্থায়ী অধিবাসী ছিলেন। মৃত্যুকালে তিনি নিম্নলিখিত ওয়ারিশগণকে রাখিয়া মৃত্যু বরণ করেন।"));
+  var i=el("p",null,"is");i.appendChild(document.createTextNode("ইস্যু তারিখ: "));i.appendChild(el("b",r.issue_date||""));out.appendChild(i);
+  var sn=el("div",null,"sn");sn.appendChild(el("span","সনদ নং :"));var bx=el("div",null,"bx");
+  String(r.sanad_no).split("").forEach(function(c){bx.appendChild(el("span",c,"dg"))});sn.appendChild(bx);out.appendChild(sn);
+  out.appendChild(el("p","এই মর্মে প্রত্যয়ন করা যাইতেছে যে,"));
+  var k=el("div",null,"kv");
+  kvr(k,"মৃত ব্যক্তির নাম",r.name);kvr(k,"পিতা",r.father);kvr(k,"মাতা",r.mother);
+  if(r.spouse)kvr(k,"স্বামী/স্ত্রী",r.spouse);
+  if(r.nid)kvr(k,"ন্যাশনাল আইডি",r.nid);
+  kvr(k,"মৃত্যু নিবন্ধন নং",r.death_reg);kvr(k,"মৃত্যু তারিখ",r.death_date);kvr(k,"স্থায়ী ঠিকানা",r.perm_address);
+  out.appendChild(k);
+  out.appendChild(el("h4","প্রাপ্ত তথ্যমতে তিনি মৃত্যুকালীন নিম্নোক্ত ওয়ারিশগণ রাখিয়া যানঃ"));
   var h=Array.isArray(r.heirs)?r.heirs:[];
   var w=el("div",null,"tw"),t=el("table",null,"tb"),hr=el("tr");
-  ["ক্রঃ নং","নাম","সম্পর্ক","বয়স","ক্রঃ নং","নাম","সম্পর্ক","বয়স"].forEach(function(x){hr.appendChild(el("th",x))});
+  ["নং","ওয়ারিশানদের নাম","সম্পর্ক","জন্ম/মৃত্যু তারিখ","জাতীয় পরিচয়পত্র/জন্ম নিবন্ধন/মৃত্যু নিবন্ধন নং","জীবিত/মৃত","মন্তব্য"].forEach(function(x){hr.appendChild(el("th",x))});
   t.appendChild(hr);
-  for(var k=0;k<10;k++){var tr=el("tr");[k,k+10].forEach(function(x){var q=h[x]||{};
-    [bn(x+1),q.name,q.rel,q.age].forEach(function(c){tr.appendChild(el("td",c||""))})});t.appendChild(tr)}
+  h.forEach(function(q,n){var tr=el("tr");[bn(n+1),q.name,q.rel,q.age,q.idno,q.status,q.remark].forEach(function(c){tr.appendChild(el("td",c||""))});t.appendChild(tr)});
   w.appendChild(t);out.appendChild(w);
-  out.appendChild(el("p","উত্তরাধিকারীর সংখ্যা : "+bn(h.length)+" জন","cnt"));
-  out.appendChild(el("p","আমি মৃতের বিদেহী আত্মার মাগফেরাত এবং উত্তরাধিকারীগণের মঙ্গল কামনা করি।"));
-  var f=el("div",null,"ft");
-  [["তদন্তকারীঃ ",r.investigator],["আবেদনকারীঃ ",r.applicant],["পিতাঃ ",r.applicant_father]].forEach(function(p){
-    var d=el("div");d.appendChild(el("b",p[0]));d.appendChild(document.createTextNode(p[1]||""));f.appendChild(d)});
-  out.appendChild(f);
+  if(r.investigator||r.applicant||r.applicant_father){
+    var f=el("div",null,"ft");
+    [["তদন্তকারীঃ ",r.investigator],["আবেদনকারীঃ ",r.applicant],["পিতাঃ ",r.applicant_father]].forEach(function(p){
+      if(!p[1])return;var d=el("div");d.appendChild(el("b",p[0]));d.appendChild(document.createTextNode(p[1]));f.appendChild(d)});
+    out.appendChild(f);
+  }
 }
 function base(){var p=location.pathname,i=p.indexOf("/verify/");return i>=0?p.slice(0,i):p.replace(/\/[^\/]*$/,"")}
 async function check(){

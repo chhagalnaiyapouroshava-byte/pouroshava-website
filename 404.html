@@ -78,7 +78,7 @@ function show(r){
   kvr(k,"মৃত ব্যক্তির নাম",r.name);kvr(k,"পিতা",r.father);kvr(k,"মাতা",r.mother);
   if(r.spouse)kvr(k,"স্বামী/স্ত্রী",r.spouse);
   if(r.nid)kvr(k,"ন্যাশনাল আইডি",r.nid);
-  kvr(k,"মৃত্যু নিবন্ধন নং",r.death_reg);kvr(k,"মৃত্যু তারিখ",r.death_date);kvr(k,"স্থায়ী ঠিকানা",r.perm_address);
+  kvr(k,"মৃত্যু নিবন্ধন নং",r.death_reg);kvr(k,"মৃত্যু তারিখ",r.death_date);kvr(k,"স্থায়ী ঠিকানা",r.perm_address);if(r.present_address)kvr(k,"বর্তমান ঠিকানা",r.present_address);
   out.appendChild(k);
   out.appendChild(el("h4","প্রাপ্ত তথ্যমতে তিনি মৃত্যুকালীন নিম্নোক্ত ওয়ারিশগণ রাখিয়া যানঃ"));
   var h=Array.isArray(r.heirs)?r.heirs:[];
